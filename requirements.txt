@@ -1,5 +1,5 @@
-﻿# Python 3.12 Â· sÃ¼rÃ¼mler sabit (plan, 19.11.2026)
-# Ascon pip'ten DEÄžÄ°L: common/crypto/ascon.py (pyascon, GitHub)
+﻿# Python 3.12 · sürümler sabit (plan, 19.11.2026)
+# Ascon pip'ten DEĞİL: common/crypto/ascon.py (pyascon, GitHub)
 
 # MQTT
 paho-mqtt==2.1.0
@@ -9,7 +9,7 @@ fastapi==0.165.0
 uvicorn[standard]==0.54.0
 httpx==0.28.1
 
-# VeritabanÄ±
+# Veritabanı
 aiosqlite==0.22.1
 sqlalchemy==2.1.9
 psycopg[binary]==3.3.9
