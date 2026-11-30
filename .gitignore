@@ -1,0 +1,31 @@
+# Sanal ortam
+.venv/
+venv/
+
+# Gizli ayarlar (yalnızca .env.example Git'e girer)
+.env
+.env.*
+!.env.example
+
+# Veritabanları
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Broker parola dosyası (her makinede yeniden üretilir)
+broker/passwd
+
+# Wireshark yakalamaları
+*.pcap
+*.pcapng
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
