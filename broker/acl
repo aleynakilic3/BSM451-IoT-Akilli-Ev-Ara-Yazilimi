@@ -1,0 +1,14 @@
+user edge
+topic read ev/+/+/telemetry
+topic read ev/+/+/status
+topic read ev/+/+/ack
+topic write ev/+/+/cmd
+
+pattern write ev/+/%u/telemetry
+pattern write ev/+/%u/status
+pattern write ev/+/%u/ack
+pattern read ev/+/%u/cmd
+
+user attacker
+topic read ev/#
+topic write ev/#
