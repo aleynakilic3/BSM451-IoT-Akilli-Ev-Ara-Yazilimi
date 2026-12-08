@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    participant S as Sensör th01
+    participant X as Saldırgan<br/>(broker erişimli)
+    participant C as Edge çekirdeği<br/>core.ingest()
+    participant E as envelope.open()<br/>Ascon-AEAD128
+    participant D as SQLite
+
+    Note over S,D: Zarf: | ver | cihaz_id | sayaç | zaman | nonce_rnd | şifreli JSON | tag |<br/>İlk 17 bayt (ver, cihaz_id, sayaç, zaman) associated data’dır:<br/>şifrelenmez ama tag ile korunur
+    S->>X: zarf P yakalanır (sayaç = n)
+
+    rect rgb(255,236,236)
+        Note over X,E: Saldırı 1: şifreli kısmı değiştir
+        X->>X: P' = P, P'[30] ^= 0x01
+        X->>C: PUBLISH telemetry P'
+        C->>C: 1) başlık ✔ 2) th01 kayıtlı ✔
+        C->>E: open(K_th01, P')
+        E->>E: deşifre + tag yeniden hesapla, tag ≠ P'.tag
+        E-->>C: EnvelopeAuthError
+        C->>D: security_events (kind = "bad_tag")
+    end
+
+    rect rgb(255,236,236)
+        Note over X,E: Saldırı 2: başlıktaki sayacı büyüt<br/>(replay kontrolünden kaçmak için)
+        X->>X: P'' = P, bayt 5–12: sayaç = n + 1000
+        X->>C: PUBLISH telemetry P''
+        C->>C: 1) ✔  2) ✔
+        C->>E: open(K_th01, P'')
+        E->>E: AD ve nonce değişti, tag tutmaz
+        E-->>C: EnvelopeAuthError
+        C->>D: security_events (kind = "bad_tag")
+        Note over C,D: Tag doğrulanmadan son_sayaç güncellenmez,<br/>gerçek cihazın sonraki paketleri etkilenmez
+    end
+
+    rect rgb(245,240,255)
+        Note over X,E: Diğer reddedilen paketler
+        X->>C: cihaz_id = "zz99" olan paket
+        C->>C: 2) kayıtlı değil
+        C->>D: security_events (kind = "unknown_device")
+        X->>C: 10 baytlık rastgele veri
+        C->>C: 1) parse_header hata (< 37 bayt)
+        C->>D: security_events (kind = "bad_format")
+    end
+
+    Note over C,D: Hiçbiri readings'e girmez. Hepsi buluta aktarılır<br/>ve panelde "Güvenlik olayları" altında görünür.

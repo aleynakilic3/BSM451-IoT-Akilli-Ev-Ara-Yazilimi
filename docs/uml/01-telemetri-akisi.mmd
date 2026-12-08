@@ -1,0 +1,66 @@
+sequenceDiagram
+    autonumber
+    box rgb(235,244,255) Ev ağı
+        participant S as Sensör th01<br/>(MQTT simülatörü)
+        participant B as Mosquitto<br/>broker
+    end
+    box rgb(236,250,240) Edge: ev ağ geçidi
+        participant A as MQTT adaptörü
+        participant C as Edge çekirdeği<br/>core.ingest()
+        participant P as Processor
+        participant D as SQLite<br/>(readings, outbox)
+        participant U as Uplink
+    end
+    box rgb(255,245,230) Bulut
+        participant API as Bulut API<br/>(FastAPI)
+        participant DB as PostgreSQL<br/>(Supabase)
+    end
+
+    Note over S,B: Kimlik doğrulama: allow_anonymous false, kullanıcı adı = cihaz id, ACL
+    S->>B: CONNECT (th01, MQTT_PASS_TH01, Last Will: status=offline)
+    B-->>S: CONNACK
+    S->>B: PUBLISH ev/salon/th01/status "online" (QoS 1, retain)
+    A->>B: SUBSCRIBE ev/+/+/telemetry, status, ack (kullanıcı: edge)
+
+    loop her 5 sn
+        S->>S: sayaç = sayaç + 1
+        S->>S: envelope.seal(K_th01, "th01", sayaç, {"t":23.4,"h":41})<br/>Ascon-AEAD128, başlık = AD
+        S->>B: PUBLISH ev/salon/th01/telemetry, zarf 54 bayt (QoS 1)
+        B-->>S: PUBACK
+        B->>A: zarf baytları
+        A->>C: ingest(zarf, "mqtt", "telemetry")
+        Note over C: Kabul kuralları sırayla:<br/>1) parse_header  2) cihaz kayıtlı<br/>3) open(): tag doğru  4) sayaç > son ve |şimdi − zaman| ≤ 60 sn
+        C->>C: envelope.open(K_th01, zarf) → (başlık, {"t":23.4,"h":41})
+        C->>C: son_sayaç[th01] = sayaç
+        C->>P: process("th01", sayaç, ts, payload)
+        P-->>C: ProcessOutput(readings, aggregates, alerts)<br/>(şema, aralık, z-skoru, deadband, kurallar)
+        C->>C: reading.hash = Ascon-Hash256(id|device_id|ts|metric|value)
+        C->>D: INSERT readings / alerts + outbox kaydı
+        C-->>A: "ok"
+    end
+
+    loop her 10 sn
+        C->>P: flush(şimdi)
+        P-->>C: kapanan dakika özetleri (Aggregate)
+        C->>D: INSERT aggregates + outbox kaydı
+    end
+
+    rect rgb(255,250,235)
+        Note over U,API: Buluta güvenli aktarım: HTTPS + JWT
+        U->>API: POST /auth/token {EDGE_ID, EDGE_SECRET}
+        API-->>U: 200 {access_token (JWT, rol=edge), expires_in: 900}
+        U->>D: gönderilmemiş outbox kayıtlarını oku
+        D-->>U: readings, aggregates, alerts, security_events, devices
+        U->>API: POST /ingest/batch (Authorization: Bearer JWT)
+        API->>API: JWT doğrula (imza, süre, rol)
+        API->>DB: INSERT ... ON CONFLICT (id) DO NOTHING
+        DB-->>API: eklenen / tekrar eden satır sayısı
+        alt başarılı
+            API-->>U: 200 {"accepted": n, "duplicates": m}
+            U->>D: outbox.sent = 1
+        else ağ hatası ya da 5xx
+            U->>D: outbox.attempts + 1 (sonra yeniden dener, veri kaybolmaz)
+        else 401 (token süresi doldu)
+            U->>API: POST /auth/token ile yeni JWT al ve tekrar gönder
+        end
+    end
