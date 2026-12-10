@@ -40,14 +40,14 @@ def test_aggregate_counts_values_before_deadband_and_flushes_closed_minutes():
     processor = Processor()
     t0 = 1_800_000_000
     first = processor.process("th01", 1, t0, {"t": 20.0})
-    second = processor.process("th01", 2, t0 + 1, {"t": 20.01})
+    second = processor.process("th01", 2, t0 + 1, {"t": 20.02})
     assert len(first.readings) == 1
     assert second.readings == []
     aggregate = processor.flush((t0 // 60 + 1) * 60)[0]
     assert (aggregate.device_id, aggregate.metric, aggregate.count) == ("th01", "temperature", 2)
-    assert aggregate.avg == 20.0
+    assert aggregate.avg == 20.01
     assert aggregate.min == 20.0
-    assert aggregate.max == 20.01
+    assert aggregate.max == 20.02
 
 
 def test_later_minute_closes_previous_aggregate_in_process_output():
