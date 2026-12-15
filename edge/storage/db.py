@@ -19,7 +19,7 @@ import time
 import aiosqlite
 
 from common.devices import DEVICES
-from common.models import Alert, Command, Device, Reading, SecurityEvent, reading_hash
+from common.models import Aggregate, Alert, Command, Device, Reading, SecurityEvent, reading_hash
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS devices (
@@ -178,6 +178,26 @@ class EdgeDB:
             )
             added += cur.rowcount
         return added
+
+    async def add_aggregates(self, aggregates: list[Aggregate]) -> int:
+        """Dakika özetlerini yazar (#10). Aynı (cihaz, dakika, metrik) zaten varsa yok sayılır."""
+        added = 0
+        for a in aggregates:
+            cur = await self.db.execute(
+                "INSERT OR IGNORE INTO aggregates (device_id, minute, metric, avg, min, max, count) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (a.device_id, a.minute, a.metric, a.avg, a.min, a.max, a.count),
+            )
+            added += cur.rowcount
+        return added
+
+    async def aggregates(self, device_id: str | None = None, limit: int = 100) -> list[Aggregate]:
+        sql, args = "SELECT * FROM aggregates", ()
+        if device_id:
+            sql, args = sql + " WHERE device_id=?", (device_id,)
+        async with self.db.execute(sql + " ORDER BY minute, device_id, metric LIMIT ?",
+                                   (*args, limit)) as cur:
+            return [Aggregate(**dict(r)) async for r in cur]
 
     async def add_alert(self, a: Alert) -> None:
         await self.db.execute(

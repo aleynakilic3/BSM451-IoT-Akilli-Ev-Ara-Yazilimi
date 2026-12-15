@@ -12,6 +12,7 @@
 | BLE adaptörü   | edge/adapters/ble_adapter.py  | UDP BLE_UDP_PORT (vars. 47000)     |
 | MQTT adaptörü  | edge/adapters/mqtt_adapter.py | broker MQTT_HOST:MQTT_PORT         |
 | Bakım döngüsü  | bu dosya                      | her 5 sn: ACK gelmeyen komutlar → failed |
+| Özet döngüsü   | bu dosya                      | her 10 sn: core.flush() → açık dakika özetleri kapanır |
 | Buluta aktarım | edge/uplink/service.py        | her 10 sn veri (outbox), her 2 sn komut  |
 """
 from __future__ import annotations
@@ -31,16 +32,18 @@ from edge.uplink.service import Uplink
 
 logger = logging.getLogger("iot.edge")
 
-MAINTENANCE_SEC = 5
+MAINTENANCE_SEC = 5      # ACK zaman aşımı kontrolü
+FLUSH_SEC = 10           # dakika özeti (CONTRACTS.md bölüm 10: "her 10 sn'de flush()")
 
 
-async def _maintenance() -> None:
+async def _periodic(every: float, step) -> None:
+    """step()'i her `every` saniyede bir çağırır; hata olursa günlüğe yazar ve devam eder."""
     while True:
-        await asyncio.sleep(MAINTENANCE_SEC)
+        await asyncio.sleep(every)
         try:
-            await core.expire_commands()
+            await step()
         except Exception:
-            logger.exception("bakım döngüsü hatası")
+            logger.exception("periyodik görev hatası (%s)", step.__name__)
 
 
 def create_app(db_path: str | None = None, *, mqtt: bool = True, ble: bool = True,
@@ -58,11 +61,13 @@ def create_app(db_path: str | None = None, *, mqtt: bool = True, ble: bool = Tru
             cloud = Uplink.from_env(edge)          # EDGE_SECRET yoksa None
             if cloud is not None:
                 await cloud.start()
-        task = asyncio.create_task(_maintenance())
+        tasks = [asyncio.create_task(_periodic(MAINTENANCE_SEC, core.expire_commands)),
+                 asyncio.create_task(_periodic(FLUSH_SEC, core.flush))]
         try:
             yield
         finally:
-            task.cancel()
+            for t in tasks:
+                t.cancel()
             if cloud is not None:
                 await cloud.stop()
             if ble_transport is not None:

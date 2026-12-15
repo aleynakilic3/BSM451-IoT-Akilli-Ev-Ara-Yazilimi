@@ -18,20 +18,24 @@ Kabul kuralları (bölüm 3), bu sırayla:
     4. sayaç > son_sayaç ve |şimdi-zaman|≤60  değilse replay
     5. kabul: son_sayaç = sayaç (tag doğrulanmadan sayaç asla güncellenmez)
 Reddedilen her paket security_events tablosuna yazılır.
+
+İşleme (#10, bölüm 10): kabul edilen her telemetri Processor.process()'ten geçer (filtre, dakika
+özeti, kurallar, z-skoru). Sonuç SQLite'a yazılır; outbox oradan alıp buluta taşır.
+Açık kalan dakika özetlerini edge/main.py her 10 sn'de `await core.flush()` ile kapatır.
 """
 from __future__ import annotations
 
 import asyncio
 import logging
-import math
 import os
 import time
 import uuid
 from collections.abc import Callable
 
 from common.crypto import envelope
-from common.devices import CMD_COUNTER_BASE, DEVICES, METRICS, REPLAY_WINDOW_SEC, device_key
-from common.models import Alert, Command, IngestStatus, Reading, SecurityEvent
+from common.devices import CMD_COUNTER_BASE, DEVICES, REPLAY_WINDOW_SEC, device_key
+from common.models import Aggregate, Alert, Command, IngestStatus, SecurityEvent
+from edge.processing.processor import Processor
 from edge.storage.db import EdgeDB
 
 logger = logging.getLogger("iot.edge.core")
@@ -50,32 +54,8 @@ def load_keys() -> dict[str, bytes]:
     return keys
 
 
-def readings_from_payload(device_id: str, counter: int, ts: int, payload: dict) -> list[Reading]:
-    """Çözülmüş telemetriyi ham ölçümlere çevirir (filtre/özet/kural yok).
-
-    Yalnızca cihazın tanımlı anahtarları ve sayı değerleri alınır (bool -> 0/1).
-    Aralık dışı değer `out_of_range` işaretlenir. #10'da bunun yerine Processor.process() kullanılır.
-    """
-    out: list[Reading] = []
-    for key in DEVICES[device_id].keys:
-        if key not in payload:
-            continue
-        raw = payload[key]
-        if isinstance(raw, bool):
-            value = float(int(raw))
-        elif isinstance(raw, (int, float)) and math.isfinite(raw):
-            value = float(raw)
-        else:
-            continue
-        m = METRICS[key]
-        flag = "out_of_range" if not m.min <= value <= m.max else None
-        out.append(Reading(id=f"{device_id}:{counter}:{m.name}", device_id=device_id, ts=ts,
-                           metric=m.name, value=value, flag=flag))
-    return out
-
-
 class Edge:
-    """Edge'in durumu: anahtarlar, son sayaçlar, komut sayacı ve veritabanı."""
+    """Edge'in durumu: anahtarlar, son sayaçlar, komut sayacı, işleme modülü ve veritabanı."""
 
     def __init__(self, db: EdgeDB, keys: dict[str, bytes],
                  clock: Callable[[], float] = time.time) -> None:
@@ -85,6 +65,8 @@ class Edge:
         self.last_counter: dict[str, int] = {}
         # Komut yönünün sayacı (bölüm 3): en üst bit 1, ms zamanından başlar, her komutta +1.
         self.cmd_counter = CMD_COUNTER_BASE + int(clock() * 1000)
+        # İşleme modülü (#7, Aleyna): durumu (son değerler, açık dakikalar, z-skoru penceresi) bellekte.
+        self.processor = Processor()
         # Doğrula -> sayacı güncelle adımı bölünmemeli: aynı paketin iki kopyası
         # (ör. QoS 1 tekrarı) aynı anda gelirse yalnızca biri kabul edilsin.
         self._lock = asyncio.Lock()
@@ -152,9 +134,27 @@ class Edge:
         ))
 
     async def _handle_telemetry(self, header: envelope.Header, payload: dict) -> None:
-        readings = readings_from_payload(header.device_id, header.counter, header.timestamp, payload)
-        await self.db.add_readings(readings)
+        """Doğrulanmış telemetri -> process() -> SQLite (ölçüm, kapanan dakika özeti, alarm)."""
+        out = self.processor.process(header.device_id, header.counter, header.timestamp, payload)
+        await self.db.add_readings(out.readings)         # deadband'den geçenler + aralık dışı
+        await self.db.add_aggregates(out.aggregates)     # yeni dakikaya geçince kapanan özetler
+        for alert in out.alerts:                          # temp_high, hr_high, night_intrusion, anomaly
+            await self.db.add_alert(alert)
+            logger.warning("ALARM %s [%s] %s", alert.rule, alert.level, alert.message)
         logger.info("kabul %s sayaç=%d %s", header.device_id, header.counter, payload)
+
+    async def flush(self) -> list[Aggregate]:
+        """Şimdiki dakikadan önceki açık dakika özetlerini kapatıp kaydeder (bölüm 10: her 10 sn).
+
+        Bir sensör susarsa onun son dakikası process() ile hiç kapanmaz; flush() bunu kapatır.
+        """
+        async with self._lock:
+            aggregates = self.processor.flush(self.now())
+            await self.db.add_aggregates(aggregates)
+            await self.db.commit()
+        if aggregates:
+            logger.info("%d dakika özeti kapatıldı", len(aggregates))
+        return aggregates
 
     async def _handle_ack(self, header: envelope.Header, payload: dict) -> None:
         cmd_id, ok = payload.get("id"), payload.get("ok")
@@ -280,3 +280,8 @@ async def enqueue_command(device_id: str, command: str, value: int,
 
 async def expire_commands() -> list[Command]:
     return await get().expire_commands()
+
+
+async def flush() -> list[Aggregate]:
+    """Açık dakika özetlerini kapatır; edge/main.py her FLUSH_SEC (10 sn) çağırır."""
+    return await get().flush()
