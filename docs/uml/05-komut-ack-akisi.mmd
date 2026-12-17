@@ -1,0 +1,80 @@
+sequenceDiagram
+    autonumber
+    actor P as Kullanıcı<br/>(Streamlit panel)
+    box rgb(255,245,230) Bulut
+        participant API as Bulut API<br/>(FastAPI)
+        participant DB as PostgreSQL<br/>(commands)
+    end
+    box rgb(236,250,240) Edge: ev ağ geçidi
+        participant U as Uplink<br/>komut döngüsü (2 sn)
+        participant C as Edge çekirdeği<br/>(core)
+        participant D as SQLite<br/>(commands)
+        participant A as MQTT adaptörü<br/>(her 1 sn)
+    end
+    box rgb(235,244,255) Ev ağı
+        participant B as Mosquitto<br/>broker
+        participant L as Ampul lb01<br/>(MQTT simülatörü)
+    end
+
+    P->>API: POST /commands {"device_id":"lb01","command":"power","value":0}<br/>(Bearer JWT, rol = panel)
+    API->>API: cihaz var mı (404), komut ve değer aralığı (422)
+    API->>DB: INSERT commands (status = pending)
+    DB-->>API: id = 17
+    API-->>P: 201 Command #35;17 (pending)
+
+    U->>API: GET /commands/pending (Bearer JWT, rol = edge)
+    API-->>U: [#35;17 lb01 power=0]
+    U->>C: enqueue_command("lb01", "power", 0, cmd_id = 17)
+    alt komut geçerli
+        C->>D: INSERT commands #35;17 (pending)
+        U->>D: uplink_commands (17, reported = pending)
+    else geçersiz ya da aynı id edge'de var
+        U->>API: POST /commands/17/status {"failed", detail}
+    end
+
+    A->>C: next_command("lb01")
+    C->>D: first_pending(lb01)
+    D-->>C: #35;17 power=0
+    C->>C: cmd_counter + 1 (≥ 2^63, cihaz sayacıyla çakışmaz)<br/>seal(K_lb01, "lb01", cmd_counter, {"id":17,"c":"power","v":0})
+    C->>D: #35;17 → sent
+    C-->>A: komut zarfı
+    A->>B: PUBLISH ev/salon/lb01/cmd (QoS 1)<br/>(ACL: yalnızca edge yazabilir)
+    B->>L: komut zarfı
+    U->>API: POST /commands/17/status {"sent"}
+
+    L->>L: verify_command(): open() tag ✔, cihaz id = lb01,<br/>sayaç ≥ 2^63 ve > son komut sayacı, |şimdi − zaman| ≤ 60 sn
+    alt doğrulanamadı (bad_tag, başka cihaz, replay)
+        L->>L: yok sayılır, ekrana yazılır, ACK gönderilmez
+    else bilinmeyen komut ya da değer aralık dışı
+        L->>L: seal(K_lb01, "lb01", kendi sayacı, {"id":17,"ok":false,"err":"geçersiz değer"})
+        L->>B: PUBLISH ev/salon/lb01/ack
+    else geçerli
+        L->>L: uygula: on = 0
+        L->>L: seal(K_lb01, "lb01", kendi sayacı, {"id":17,"ok":true})
+        L->>B: PUBLISH ev/salon/lb01/ack (QoS 1)
+        L->>B: PUBLISH ev/salon/lb01/telemetry {"on":0,"b":…} (yeni durum hemen)
+    end
+
+    B->>A: ACK zarfı
+    A->>C: ingest(zarf, "mqtt", "ack")
+    C->>C: kabul kuralları: başlık, cihaz, tag, sayaç > son ve zaman penceresi
+    C->>D: command(17): cihaz lb01 mi, durum sent mi
+    alt ok = true
+        C->>D: #35;17 → acked
+    else ok = false
+        C->>D: #35;17 → failed (detail = err)
+    end
+
+    opt 30 sn içinde ACK gelmezse
+        C->>C: expire_commands() (her 5 sn)
+        C->>D: #35;17 → failed, detail = "zaman aşımı"
+    end
+
+    U->>D: status ≠ reported olan komutlar
+    D-->>U: #35;17 acked
+    U->>API: POST /commands/17/status {"acked"}
+    API->>DB: durum yalnızca ileri gider: pending → sent → acked / failed
+    P->>API: GET /commands
+    API-->>P: #35;17 lb01 power=0 acked
+
+    Note over C,L: HTTP priz pl01 aynı akışı MQTT yerine HTTP ile yürütür:<br/>her 2 sn GET /cmd/pl01 → 200 + komut zarfı ya da 204 (komut yok)<br/>ACK → POST /ack/http → 204 kabul, 401 bad_tag, 409 replay

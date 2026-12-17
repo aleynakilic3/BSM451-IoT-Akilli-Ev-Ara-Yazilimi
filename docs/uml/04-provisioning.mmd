@@ -1,0 +1,77 @@
+sequenceDiagram
+    autonumber
+    actor K as Kurulumu yapan<br/>(geliştirici)
+    participant ENV as .env<br/>(Git dışı)
+    box rgb(235,244,255) Ev ağı
+        participant S as Sensör th01<br/>(MQTT simülatörü)
+        participant B as Mosquitto<br/>broker
+    end
+    box rgb(236,250,240) Edge: ev ağ geçidi
+        participant C as Edge çekirdeği<br/>core.init()
+        participant D as SQLite<br/>(devices, outbox)
+        participant U as Uplink
+    end
+    box rgb(255,245,230) Bulut
+        participant API as Bulut API<br/>(FastAPI)
+        participant DB as PostgreSQL<br/>(Supabase)
+    end
+
+    rect rgb(245,245,245)
+        Note over K,DB: 1. Gizli bilgileri üret ve dağıt (bir kez)
+        K->>K: python -m common.devices<br/>her cihaz için secrets.token_hex(16)
+        K->>ENV: KEY_TH01 … KEY_HR01 (16 bayt, 32 hex)<br/>aynı satırlar simülatör ve edge makinesine
+        K->>B: mosquitto_passwd: edge, th01, mo01, lb01, attacker → broker/passwd
+        K->>ENV: MQTT_EDGE_PASSWORD, MQTT_PASS_TH01 …, EDGE_ID, EDGE_SECRET
+        K->>B: docker compose up -d mosquitto<br/>(allow_anonymous false, password_file, acl_file)
+        K->>API: Render ortam değişkenleri: JWT_SECRET, PANEL_PASSWORD,<br/>EDGE_ID, EDGE_SECRET (edge ile aynı), DATABASE_URL
+    end
+
+    rect rgb(255,250,235)
+        Note over API,DB: 2. Bulut API açılışı
+        API->>API: settings.check()<br/>JWT_SECRET (≥ 32 karakter), PANEL_PASSWORD, EDGE_SECRET boşsa açılmaz
+        API->>DB: create_tables() + DEVICES kayıt defterindeki 6 cihaz (status = unknown)
+    end
+
+    rect rgb(236,250,240)
+        Note over C,U: 3. Edge açılışı (python -m edge.main)
+        C->>ENV: load_keys(): device_key(id) her cihaz için
+        ENV-->>C: anahtarlar (eksik ya da hatalı olan atlanır, uyarı yazılır)
+        C->>D: EdgeDB.connect(): şema + _sync_devices() (DEVICES → devices)
+        C->>D: last_counters()
+        D-->>C: son kabul edilen sayaçlar (yeniden başlatmada replay koruması sürer)
+        C->>C: cmd_counter = 2^63 + zaman (ms)
+        C->>B: CONNECT (kullanıcı: edge, client_id: EDGE_ID)
+        B-->>C: CONNACK
+        C->>B: SUBSCRIBE ev/+/+/telemetry, ev/+/+/ack, ev/+/+/status (QoS 1)
+        alt EDGE_SECRET tanımlı
+            U->>API: POST /auth/token {EDGE_ID, EDGE_SECRET}
+            API->>API: check_password() (hmac.compare_digest)
+            API-->>U: 200 {access_token (JWT, rol = edge), expires_in: 900}
+        else EDGE_SECRET yok
+            U->>U: aktarım kapalı, yalnızca yerel SQLite
+        end
+    end
+
+    rect rgb(235,244,255)
+        Note over S,C: 4. Cihazın ilk bağlanışı
+        S->>ENV: device_key("th01"), MQTT_PASS_TH01
+        S->>B: CONNECT (kullanıcı: th01, parola, Last Will: status = offline)
+        alt parola doğru
+            B-->>S: CONNACK (başarılı)
+            S->>B: PUBLISH ev/salon/th01/status "online" (QoS 1, retain)
+            B->>C: status "online"
+            C->>D: set_status(th01, online)
+            S->>B: SUBSCRIBE ev/salon/th01/cmd (ACL: yalnızca kendi cmd topic'i)
+            S->>S: sayaç = zaman (ms), seal(K_th01, "th01", sayaç, ölçüm)
+            S->>B: PUBLISH ev/salon/th01/telemetry, zarf (QoS 1)
+            B->>C: zarf
+            C->>C: ingest(): başlık ✔, th01 kayıtlı ✔, tag ✔, sayaç > son ✔
+            C->>D: mark_accepted(): last_counter, last_seen, status = online
+        else parola yanlış ya da kullanıcı yok
+            B-->>S: CONNACK (Not authorized), bağlantı kapanır
+        end
+    end
+
+    U->>API: POST /ingest/batch (Bearer JWT): devices + readings
+    API->>DB: cihaz durumu güncellenir (status = online, last_seen)
+    Note over S,DB: Anahtarı .env'de olmayan cihazın paketi unknown_device,<br/>yanlış anahtarla şifrelenmiş paket bad_tag olarak reddedilir (security_events)
