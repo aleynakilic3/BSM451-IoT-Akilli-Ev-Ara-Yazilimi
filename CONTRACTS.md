@@ -34,7 +34,7 @@ Yapay zekâdan yardım alırken bu dosyayı ve kendi dosyanı ver.
 | Dil | Python 3.12, paketler `requirements.txt`'teki sabit sürümler |
 | Zaman | Her yerde **Unix zamanı, saniye, UTC, `int`** (`int(time.time())`). Yalnızca panel ekranda Türkiye saatine (UTC+3) çevirir. Saat dilimi için `zoneinfo` değil `timezone(timedelta(hours=3))` kullanın (Windows'ta `zoneinfo` ek paket ister). |
 | Cihaz kimliği | Tam **4 ASCII karakter**: `th01`, `mo01`, `lb01`, `pl01`, `dr01`, `hr01` |
-| Çalıştırma | Her şey repo kökünden: `python -m devices.mqtt_sensor`, `python -m pytest -q` |
+| Çalıştırma | Her şey repo kökünden: `python -m devices.mqtt_simulator`, `python -m pytest -q` |
 | İçe aktarma | `from common.crypto import envelope` → `envelope.seal(...)`, `envelope.open(...)`. **`from common.crypto.envelope import open` yazmayın**, Python'un dosya açan `open()`'ını ezer. |
 | Gizli bilgiler | Anahtar ve parolalar yalnızca `.env`'de. Koda ve Git'e girmez. |
 
@@ -44,8 +44,8 @@ Yapay zekâdan yardım alırken bu dosyayı ve kendi dosyanı ver.
 |---|---|---|
 | `common/crypto/*`, `common/devices.py`, `common/models.py`, `CONTRACTS.md` | Gökçe | #2, #3 |
 | `cloud/mock_api.py` | Gökçe | #3 |
-| `broker/mosquitto.conf`, `broker/acl`, `docker-compose.yml` (broker kısmı) | Aleyna | #4 |
-| `devices/mqtt_sensor.py`, `devices/mqtt_motion.py`, `devices/mqtt_bulb.py` | Aleyna | #5 |
+| `broker/mosquitto.conf`, `broker/acl`, `compose.yaml` (broker kısmı) | Aleyna | #4 |
+| `devices/mqtt_simulator.py` (th01, mo01, lb01) | Aleyna | #5 |
 | `edge/core.py`, `edge/main.py`, `edge/adapters/mqtt_adapter.py`, `edge/storage/*` | Gökçe | #6 |
 | `edge/processing/processor.py` + `tests/test_processor.py` | Aleyna | #7 |
 | `cloud/api/*`, `edge/uplink/*` | Gökçe | #8 |
