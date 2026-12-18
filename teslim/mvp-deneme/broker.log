@@ -1,0 +1,25 @@
+1797021456: mosquitto version 2.0.18 starting
+1797021456: Config loaded from /tmp/mvp/mosquitto.conf.
+1797021456: Warning: File /home/user/repo/broker/acl has world readable permissions. Future versions will refuse to load this file.
+To fix this, use `chmod 0700 /home/user/repo/broker/acl`.
+1797021456: Warning: File /home/user/repo/broker/acl owner is not mosquitto. Future versions will refuse to load this file.To fix this, use `chown mosquitto /home/user/repo/broker/acl`.
+1797021456: Warning: File /home/user/repo/broker/acl group is not mosquitto. Future versions will refuse to load this file.
+1797021456: Opening ipv4 listen socket on port 1883.
+1797021456: mosquitto version 2.0.18 running
+1797021461: New connection from 127.0.0.1:59615 on port 1883.
+1797021461: New client connected from 127.0.0.1:59615 as edge-01 (p2, c1, k30, u'edge').
+1797021467: New connection from 127.0.0.1:38389 on port 1883.
+1797021467: New client connected from 127.0.0.1:38389 as th01 (p2, c1, k30, u'th01').
+1797021471: Client th01 disconnected.
+1797021471: New connection from 127.0.0.1:34757 on port 1883.
+1797021471: New client connected from 127.0.0.1:34757 as mo01 (p2, c1, k30, u'mo01').
+1797021475: Client mo01 disconnected.
+1797021475: New connection from 127.0.0.1:49421 on port 1883.
+1797021475: New client connected from 127.0.0.1:49421 as lb01 (p2, c1, k30, u'lb01').
+1797021479: Client lb01 disconnected.
+1797021494: New connection from 127.0.0.1:57753 on port 1883.
+1797021494: New client connected from 127.0.0.1:57753 as th01 (p2, c1, k30, u'th01').
+1797021495: New connection from 127.0.0.1:52877 on port 1883.
+1797021495: New client connected from 127.0.0.1:52877 as attacker-8c75c8 (p2, c1, k30, u'attacker').
+1797021508: Client th01 disconnected.
+1797021558: Client attacker-8c75c8 disconnected.

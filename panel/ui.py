@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+import altair as alt
 import pandas as pd
 
 from common.devices import DEVICES, METRICS
@@ -54,3 +55,14 @@ def format_value(name: str, value: float) -> str:
 
 def device_metrics(dev_id: str) -> list[str]:
     return [METRICS[k].name for k in DEVICES[dev_id].keys]
+
+
+def time_chart(df: pd.DataFrame, columns: list[str], height: int):
+    """Zaman ekseni 24 saat biçiminde (st.line_chart 15:10'u "03:10" gösteriyordu)."""
+    long = df.melt(id_vars="zaman", value_vars=columns, var_name="seri", value_name="değer")
+    color = alt.Color("seri:N", legend=alt.Legend(orient="bottom", title=None)) if len(columns) > 1 \
+        else alt.value("#1f77b4")
+    return (alt.Chart(long, height=height).mark_line()
+            .encode(x=alt.X("zaman:T", title=None, axis=alt.Axis(format="%H:%M")),
+                    y=alt.Y("değer:Q", title=None), color=color,
+                    tooltip=[alt.Tooltip("zaman:T", format="%d.%m %H:%M:%S"), "seri:N", "değer:Q"]))

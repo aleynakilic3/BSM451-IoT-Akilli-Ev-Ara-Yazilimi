@@ -1,0 +1,272 @@
+{
+  "meta": {
+    "date": "2026-12-17 12:15",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "python": "Python 3.13.18",
+    "platform": "Linux"
+  },
+  "aead": [
+    {
+      "algorithm": "Ascon-AEAD128 (saf Python)",
+      "plaintext_bytes": 16,
+      "encrypt_us": 144.77092000000002,
+      "decrypt_us": 145.93639000000002,
+      "nonce_bytes": 16,
+      "tag_bytes": 16,
+      "throughput_kib_s": 107.92913383433633
+    },
+    {
+      "algorithm": "AES-128-GCM (OpenSSL)",
+      "plaintext_bytes": 16,
+      "encrypt_us": 0.7306165,
+      "decrypt_us": 0.73625,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 21386.048631532412
+    },
+    {
+      "algorithm": "ChaCha20-Poly1305 (OpenSSL)",
+      "plaintext_bytes": 16,
+      "encrypt_us": 1.8085906999999999,
+      "decrypt_us": 1.88518795,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 8639.32342458689
+    },
+    {
+      "algorithm": "Ascon-AEAD128 (saf Python)",
+      "plaintext_bytes": 32,
+      "encrypt_us": 181.78155600000002,
+      "decrypt_us": 249.33444699999998,
+      "nonce_bytes": 16,
+      "tag_bytes": 16,
+      "throughput_kib_s": 171.9096298196501
+    },
+    {
+      "algorithm": "AES-128-GCM (OpenSSL)",
+      "plaintext_bytes": 32,
+      "encrypt_us": 0.54669245,
+      "decrypt_us": 0.4502813,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 57161.93812444273
+    },
+    {
+      "algorithm": "ChaCha20-Poly1305 (OpenSSL)",
+      "plaintext_bytes": 32,
+      "encrypt_us": 1.2925777,
+      "decrypt_us": 1.2946011499999999,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 24176.496314302804
+    },
+    {
+      "algorithm": "Ascon-AEAD128 (saf Python)",
+      "plaintext_bytes": 64,
+      "encrypt_us": 200.776729,
+      "decrypt_us": 210.02495499999998,
+      "nonce_bytes": 16,
+      "tag_bytes": 16,
+      "throughput_kib_s": 311.29105604663977
+    },
+    {
+      "algorithm": "AES-128-GCM (OpenSSL)",
+      "plaintext_bytes": 64,
+      "encrypt_us": 0.6245682,
+      "decrypt_us": 0.67017335,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 100069.13576451699
+    },
+    {
+      "algorithm": "ChaCha20-Poly1305 (OpenSSL)",
+      "plaintext_bytes": 64,
+      "encrypt_us": 1.6293482,
+      "decrypt_us": 1.2575459,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 38358.897134449224
+    },
+    {
+      "algorithm": "Ascon-AEAD128 (saf Python)",
+      "plaintext_bytes": 256,
+      "encrypt_us": 733.563664,
+      "decrypt_us": 548.7464100000001,
+      "nonce_bytes": 16,
+      "tag_bytes": 16,
+      "throughput_kib_s": 340.8020493228792
+    },
+    {
+      "algorithm": "AES-128-GCM (OpenSSL)",
+      "plaintext_bytes": 256,
+      "encrypt_us": 0.84563495,
+      "decrypt_us": 0.84807285,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 295635.84144671407
+    },
+    {
+      "algorithm": "ChaCha20-Poly1305 (OpenSSL)",
+      "plaintext_bytes": 256,
+      "encrypt_us": 2.07118995,
+      "decrypt_us": 2.18303965,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 120703.5598062843
+    },
+    {
+      "algorithm": "Ascon-AEAD128 (saf Python)",
+      "plaintext_bytes": 1024,
+      "encrypt_us": 2211.046341,
+      "decrypt_us": 2040.7706640000001,
+      "nonce_bytes": 16,
+      "tag_bytes": 16,
+      "throughput_kib_s": 452.2745550180216
+    },
+    {
+      "algorithm": "AES-128-GCM (OpenSSL)",
+      "plaintext_bytes": 1024,
+      "encrypt_us": 0.91690695,
+      "decrypt_us": 0.9142757,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 1090623.2088217894
+    },
+    {
+      "algorithm": "ChaCha20-Poly1305 (OpenSSL)",
+      "plaintext_bytes": 1024,
+      "encrypt_us": 2.20772035,
+      "decrypt_us": 2.1097588000000003,
+      "nonce_bytes": 12,
+      "tag_bytes": 16,
+      "throughput_kib_s": 452955.9189867502
+    }
+  ],
+  "sizes": [
+    {
+      "device": "th01",
+      "protocol": "mqtt",
+      "json_bytes": 17,
+      "plaintext_sim_bytes": 20,
+      "envelope_bytes": 54,
+      "overhead_bytes": 37,
+      "overhead_pct": 68.51851851851852
+    },
+    {
+      "device": "mo01",
+      "protocol": "mqtt",
+      "json_bytes": 7,
+      "plaintext_sim_bytes": 8,
+      "envelope_bytes": 44,
+      "overhead_bytes": 37,
+      "overhead_pct": 84.0909090909091
+    },
+    {
+      "device": "lb01",
+      "protocol": "mqtt",
+      "json_bytes": 15,
+      "plaintext_sim_bytes": 18,
+      "envelope_bytes": 52,
+      "overhead_bytes": 37,
+      "overhead_pct": 71.15384615384616
+    },
+    {
+      "device": "pl01",
+      "protocol": "http",
+      "json_bytes": 17,
+      "plaintext_sim_bytes": 20,
+      "envelope_bytes": 54,
+      "overhead_bytes": 37,
+      "overhead_pct": 68.51851851851852
+    },
+    {
+      "device": "dr01",
+      "protocol": "ble",
+      "json_bytes": 16,
+      "plaintext_sim_bytes": 19,
+      "envelope_bytes": 53,
+      "overhead_bytes": 37,
+      "overhead_pct": 69.81132075471699
+    },
+    {
+      "device": "hr01",
+      "protocol": "ble",
+      "json_bytes": 10,
+      "plaintext_sim_bytes": 11,
+      "envelope_bytes": 47,
+      "overhead_bytes": 37,
+      "overhead_pct": 78.72340425531915
+    }
+  ],
+  "envelope": {
+    "seal": {
+      "median_us": 226.14489799999998,
+      "best_us": 179.000358,
+      "n": 1000,
+      "repeat": 5
+    },
+    "open": {
+      "median_us": 186.57328099999998,
+      "best_us": 173.155405,
+      "n": 1000,
+      "repeat": 5
+    }
+  },
+  "process": {
+    "median_us": 107.6470852,
+    "best_us": 82.55498510000001,
+    "n": 10000,
+    "repeat": 5,
+    "msgs_per_s": 9289.615210129256
+  },
+  "ingest": {
+    "n": 1000,
+    "median_us": 1035.2905,
+    "p95_us": 1737.363,
+    "msgs_per_s": 926.137765361658,
+    "reject_replay_median_us": 377.418
+  },
+  "reduction": {
+    "packets": 3161,
+    "raw_readings": 4431,
+    "kept_readings": 1405,
+    "aggregates": 600,
+    "alerts": 61,
+    "reading_reduction_pct": 68.29158203565785,
+    "raw_json_bytes": 809650,
+    "processed_json_bytes": 321458,
+    "bytes_reduction_pct": 60.296671401222746,
+    "per_device": {
+      "th01": {
+        "raw": 1440,
+        "kept": 265,
+        "reduction_pct": 81.59722222222221
+      },
+      "mo01": {
+        "raw": 91,
+        "kept": 32,
+        "reduction_pct": 64.83516483516483
+      },
+      "lb01": {
+        "raw": 130,
+        "kept": 8,
+        "reduction_pct": 93.84615384615384
+      },
+      "pl01": {
+        "raw": 720,
+        "kept": 68,
+        "reduction_pct": 90.55555555555556
+      },
+      "dr01": {
+        "raw": 250,
+        "kept": 7,
+        "reduction_pct": 97.2
+      },
+      "hr01": {
+        "raw": 1800,
+        "kept": 1025,
+        "reduction_pct": 43.05555555555556
+      }
+    }
+  }
+}

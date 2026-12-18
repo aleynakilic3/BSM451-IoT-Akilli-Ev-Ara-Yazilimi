@@ -1,0 +1,41 @@
+sequenceDiagram
+    autonumber
+    box rgb(255,245,230) Bulut
+        participant P as Panel<br/>(Streamlit)
+        participant API as Bulut API
+    end
+    box rgb(236,250,240) Edge
+        participant U as Uplink
+        participant C as Edge çekirdeği
+    end
+    box rgb(235,244,255) Ev ağı
+        participant D as Cihaz (pl01 / lb01)
+    end
+
+    P->>API: POST /commands {"device_id":"pl01","command":"power","value":0}
+    API-->>P: 201, durum: pending
+    loop her 2 sn
+        U->>API: GET /commands/pending (JWT, rol: edge)
+    end
+    API-->>U: bekleyen komutlar (id 17)
+    U->>C: enqueue_command(pl01, power, 0)
+    C->>C: sayaç_komut + 1 (≥ 2^63)<br/>envelope.seal(K_pl01, {"id":17,"c":"power","v":0})
+    alt MQTT cihazı
+        C->>D: PUBLISH ev/<oda>/lb01/cmd (zarf)
+    else HTTP priz
+        D->>C: GET /cmd/pl01 (her 2 sn)
+        C-->>D: 200 + zarf
+    end
+    C->>C: durum: sent
+    U->>API: POST /commands/17/status sent
+    D->>D: tag, cihaz, sayaç ≥ 2^63, sayaç > son,<br/>|şimdi - zaman| ≤ 60 sn kontrolü
+    D->>D: komutu uygula (priz kapanır)
+    D->>C: ACK zarfı {"id":17,"ok":true} (cihaz sayacı)
+    C->>C: ACK'yı doğrula, durum: acked
+    D->>C: yeni durum telemetrisi {"on":0,"p":0}
+    U->>API: POST /commands/17/status acked
+    P->>API: GET /commands
+    API-->>P: komut 17: acked (onaylandı)
+    opt 30 sn içinde ACK gelmezse
+        C->>C: durum: failed, detail "zaman aşımı"
+    end

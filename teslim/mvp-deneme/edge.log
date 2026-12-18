@@ -1,0 +1,49 @@
+INFO:     Started server process [1030]
+INFO:     Waiting for application startup.
+2026-12-11 20:37:41,797 INFO    iot.edge.core: edge çekirdeği hazır: 6 cihaz anahtarı, veritabanı /tmp/mvp/edge.db
+2026-12-11 20:37:41,799 INFO    iot.edge.mqtt: MQTT adaptörü başlatıldı: localhost:1883
+2026-12-11 20:37:41,802 INFO    iot.edge.ble: BLE adaptörü dinliyor: udp://0.0.0.0:47000
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+2026-12-11 20:37:41,807 INFO    iot.edge.mqtt: broker'a bağlandı, abone olundu: ev/+/+/telemetry, ev/+/+/ack, ev/+/+/status
+2026-12-11 20:37:47,248 INFO    iot.edge.core: durum th01: unknown -> online
+2026-12-11 20:37:47,251 INFO    iot.edge.core: kabul th01 sayaç=1797021467245 {'t': 22.3, 'h': 42}
+2026-12-11 20:37:48,251 INFO    iot.edge.core: kabul th01 sayaç=1797021467246 {'t': 22.5, 'h': 43}
+2026-12-11 20:37:49,253 INFO    iot.edge.core: kabul th01 sayaç=1797021467247 {'t': 21.4, 'h': 47}
+2026-12-11 20:37:50,254 INFO    iot.edge.core: kabul th01 sayaç=1797021467248 {'t': 21.2, 'h': 47}
+2026-12-11 20:37:51,258 INFO    iot.edge.core: kabul th01 sayaç=1797021467249 {'t': 22.8, 'h': 42}
+2026-12-11 20:37:51,260 INFO    iot.edge.core: durum th01: online -> offline
+2026-12-11 20:37:51,264 INFO    iot.edge.core: kabul mo01 sayaç=1797021471257 {'m': 0}
+2026-12-11 20:37:52,265 INFO    iot.edge.core: kabul mo01 sayaç=1797021471258 {'m': 0}
+2026-12-11 20:37:53,267 INFO    iot.edge.core: kabul mo01 sayaç=1797021471259 {'m': 1}
+2026-12-11 20:37:54,269 INFO    iot.edge.core: kabul mo01 sayaç=1797021471260 {'m': 0}
+2026-12-11 20:37:55,271 INFO    iot.edge.core: kabul mo01 sayaç=1797021471261 {'m': 0}
+2026-12-11 20:37:55,275 INFO    iot.edge.core: kabul lb01 sayaç=1797021475271 {'on': 0, 'b': 3}
+2026-12-11 20:37:55,276 INFO    iot.edge.core: durum lb01: unknown -> online
+2026-12-11 20:37:55,276 INFO    iot.edge.core: durum mo01: online -> offline
+2026-12-11 20:37:56,277 INFO    iot.edge.core: kabul lb01 sayaç=1797021475272 {'on': 1, 'b': 31}
+2026-12-11 20:37:57,278 INFO    iot.edge.core: kabul lb01 sayaç=1797021475273 {'on': 0, 'b': 17}
+2026-12-11 20:37:58,280 INFO    iot.edge.core: kabul lb01 sayaç=1797021475274 {'on': 0, 'b': 86}
+2026-12-11 20:37:59,283 INFO    iot.edge.core: kabul lb01 sayaç=1797021475275 {'on': 0, 'b': 75}
+2026-12-11 20:37:59,285 INFO    iot.edge.core: durum lb01: online -> offline
+2026-12-11 20:38:14,161 INFO    iot.edge.core: kabul th01 sayaç=1797021494156 {'t': 21.8, 'h': 47}
+2026-12-11 20:38:16,163 INFO    iot.edge.core: kabul th01 sayaç=1797021494157 {'t': 21.4, 'h': 43}
+2026-12-11 20:38:16,207 WARNING iot.edge.core: REDDEDİLDİ replay [mqtt] cihaz=th01: sayaç 1797021494157 <= son kabul 1797021494157
+2026-12-11 20:38:16,208 INFO    iot.edge.mqtt: MQTT ev/salon/th01/telemetry reddedildi: replay
+2026-12-11 20:38:17,252 WARNING iot.edge.core: REDDEDİLDİ bad_tag [mqtt] cihaz=th01: tag doğrulanamadı (sayaç=1797021494157)
+2026-12-11 20:38:17,253 INFO    iot.edge.mqtt: MQTT ev/salon/th01/telemetry reddedildi: bad_tag
+2026-12-11 20:38:18,164 INFO    iot.edge.core: kabul th01 sayaç=1797021494158 {'t': 22.7, 'h': 46}
+2026-12-11 20:38:18,253 WARNING iot.edge.core: REDDEDİLDİ bad_tag [mqtt] cihaz=th01: tag doğrulanamadı (sayaç=1797022494157)
+2026-12-11 20:38:18,256 INFO    iot.edge.mqtt: MQTT ev/salon/th01/telemetry reddedildi: bad_tag
+2026-12-11 20:38:19,254 WARNING iot.edge.core: REDDEDİLDİ unknown_device [mqtt] cihaz=zz99: kayıtsız cihaz 'zz99'
+2026-12-11 20:38:19,255 INFO    iot.edge.mqtt: MQTT ev/salon/zz99/telemetry reddedildi: unknown_device
+2026-12-11 20:38:20,169 INFO    iot.edge.core: kabul th01 sayaç=1797021494159 {'t': 21.9, 'h': 42}
+2026-12-11 20:38:20,255 WARNING iot.edge.core: REDDEDİLDİ bad_format [mqtt] cihaz=None: paket çok kısa: 10 < 37 bayt
+2026-12-11 20:38:20,257 INFO    iot.edge.mqtt: MQTT ev/salon/th01/telemetry reddedildi: bad_format
+2026-12-11 20:38:22,170 INFO    iot.edge.core: kabul th01 sayaç=1797021494160 {'t': 22.3, 'h': 43}
+2026-12-11 20:38:24,169 INFO    iot.edge.core: kabul th01 sayaç=1797021494161 {'t': 21.1, 'h': 45}
+2026-12-11 20:38:26,171 INFO    iot.edge.core: kabul th01 sayaç=1797021494162 {'t': 21.7, 'h': 48}
+2026-12-11 20:38:28,172 INFO    iot.edge.core: kabul th01 sayaç=1797021494163 {'t': 21.6, 'h': 48}
+2026-12-11 20:38:28,174 INFO    iot.edge.core: durum th01: online -> offline
+2026-12-11 20:39:18,163 WARNING iot.edge.core: REDDEDİLDİ replay [mqtt] cihaz=th01: sayaç 1797021494157 <= son kabul 1797021494163
+2026-12-11 20:39:18,165 INFO    iot.edge.mqtt: MQTT ev/salon/th01/telemetry reddedildi: replay

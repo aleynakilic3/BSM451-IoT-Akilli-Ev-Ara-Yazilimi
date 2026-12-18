@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor K as Kurulumu yapan kişi
+    participant G as common.devices<br/>(anahtar üretici)
+    participant E as .env dosyası<br/>(Git dışında)
+    participant S as Cihaz simülatörü
+    participant C as Edge çekirdeği
+    participant B as Mosquitto broker
+
+    K->>G: python -m common.devices
+    G->>G: her cihaz için secrets.token_hex(16)<br/>16 bayt rastgele anahtar
+    G-->>K: KEY_TH01=... KEY_HR01=... (6 satır)
+    K->>E: satırları .env'ye yapıştır<br/>(cihaz ve edge aynı anahtarı paylaşır)
+    K->>B: mosquitto_passwd ile kullanıcılar<br/>(edge, th01, mo01, lb01, attacker)
+    K->>E: MQTT parolaları, EDGE_SECRET, JWT_SECRET
+
+    Note over S,C: Çalışma anı
+    S->>E: device_key("th01")
+    E-->>S: K_th01
+    C->>E: tüm KEY_* satırları (load_keys)
+    E-->>C: {th01: K_th01, ..., hr01: K_hr01}
+    S->>S: sayaç = int(time.time() * 1000)<br/>(yeniden başlasa da geri gitmez)
+    S->>C: zarf(K_th01, sayaç) MQTT / HTTP / BLE üzerinden
+    C->>C: cihaz_id başlıktan okunur, anahtarı seçilir,<br/>tag doğrulanır, son sayaç kaydedilir
+    alt anahtarı olmayan cihaz kimliği
+        C->>C: unknown_device, security_events'e yazılır
+    end

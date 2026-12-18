@@ -1,0 +1,47 @@
+flowchart TB
+    subgraph EV["Ev ağı (cihazlar)"]
+        direction LR
+        TH["th01 sıcaklık/nem"]
+        MO["mo01 hareket"]
+        LB["lb01 akıllı ampul"]
+        PL["pl01 akıllı priz"]
+        DR["dr01 kapı sensörü"]
+        HR["hr01 nabız bilekliği"]
+    end
+    BR["Mosquitto broker<br/>parola + ACL<br/>127.0.0.1:1883"]
+    subgraph EDGE["Edge: ev ağ geçidi (python -m edge.main)"]
+        direction LR
+        MA["MQTT adaptörü"]
+        HA["HTTP adaptörü<br/>:8001"]
+        BA["BLE adaptörü<br/>UDP :47000"]
+        CORE["Edge çekirdeği core.ingest()<br/>Ascon doğrula/çöz, replay kontrolü"]
+        PR["Processor.process()<br/>filtre, deadband, özet, alarm"]
+        DB[("SQLite<br/>readings, aggregates, alerts,<br/>security_events, commands, outbox")]
+        UP["Uplink<br/>10 sn veri, 2 sn komut"]
+        MA --> CORE
+        HA --> CORE
+        BA --> CORE
+        CORE --> PR --> DB --> UP
+    end
+    subgraph BULUT["Bulut (Render)"]
+        direction LR
+        API["Bulut API<br/>FastAPI + JWT"]
+        PG[("Supabase<br/>PostgreSQL")]
+        API --> PG
+    end
+    PANEL["Streamlit panel<br/>5 sayfa"]
+    TH & MO & LB -- "MQTT, Ascon zarfı" --> BR
+    BR --> MA
+    PL -- "HTTP, Ascon zarfı" --> HA
+    DR & HR -- "BLE yayını (UDP), Ascon zarfı" --> BA
+    UP -- "HTTPS + JWT (rol: edge)<br/>POST /ingest/batch" --> API
+    PANEL -- "HTTPS + JWT (rol: panel)" --> API
+    classDef ev fill:#EBF4FF,stroke:#5B8DEF
+    classDef edge fill:#ECFAF0,stroke:#3BA55C
+    classDef bulut fill:#FFF5E6,stroke:#E08A2E
+    class TH,MO,LB,PL,DR,HR,BR ev
+    class MA,HA,BA,CORE,PR,DB,UP edge
+    class API,PG,PANEL bulut
+    style EV fill:#F7FAFF,stroke:#9DB8E8
+    style EDGE fill:#F5FCF7,stroke:#8FCB9F
+    style BULUT fill:#FFFAF2,stroke:#E8B98A

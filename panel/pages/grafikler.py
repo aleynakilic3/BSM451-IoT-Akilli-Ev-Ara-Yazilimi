@@ -36,13 +36,13 @@ def charts() -> None:
 
     st.subheader(f"Ham ölçümler · {ui.metric_label(metric)}")
     # Not: ölçümler yalnızca değişince kaydedilir (deadband), aradaki noktalar çizgiyle birleşir
-    st.line_chart(df.set_index("zaman")["value"], height=280)
+    st.altair_chart(ui.time_chart(df, ["value"], 280), width="stretch")
 
     if aggs:
         st.subheader("Dakikalık özet (ort / min / maks)")
         ag = pd.DataFrame(aggs)
         ag["zaman"] = ui.to_dt(ag["minute"])
-        st.line_chart(ag.set_index("zaman")[["avg", "min", "max"]], height=220)
+        st.altair_chart(ui.time_chart(ag, ["avg", "min", "max"], 220), width="stretch")
 
     with st.expander("Son 20 ölçüm"):
         t = df.tail(20).iloc[::-1]

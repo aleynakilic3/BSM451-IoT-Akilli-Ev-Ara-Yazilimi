@@ -1,0 +1,8 @@
+
+Son 6 güvenlik olayı
+  23:39:18  replay         mqtt th01  sayaç 1797021494157 <= son kabul 1797021494163
+  23:38:20  bad_format     mqtt -     paket çok kısa: 10 < 37 bayt
+  23:38:19  unknown_device mqtt zz99  kayıtsız cihaz 'zz99'
+  23:38:18  bad_tag        mqtt th01  tag doğrulanamadı (sayaç=1797022494157)
+  23:38:17  bad_tag        mqtt th01  tag doğrulanamadı (sayaç=1797021494157)
+  23:38:16  replay         mqtt th01  sayaç 1797021494157 <= son kabul 1797021494157

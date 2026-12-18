@@ -1,0 +1,38 @@
+['devices', 'readings', 'aggregates', 'alerts', 'commands', 'security_events', 'outbox', 'sqlite_sequence']
+CREATE TABLE readings (
+    id        TEXT PRIMARY KEY,        -- "<cihaz>:<sayaç>:<metrik>"
+    device_id TEXT NOT NULL,
+    ts        INTEGER NOT NULL,
+    metric    TEXT NOT NULL,
+    value     REAL NOT NULL,
+    flag      TEXT,
+    hash      TEXT NOT NULL
+)
+
+DB'de şifreli/ham payload var mı? sütunlar: ['id', 'device_id', 'ts', 'metric', 'value', 'flag', 'hash']
+('lb01', 'brightness', 5, '3.0 31.0 17.0 86.0 75.0')
+('lb01', 'state', 5, '0.0 1.0 0.0 0.0 0.0')
+('mo01', 'motion', 5, '0.0 0.0 1.0 0.0 0.0')
+('th01', 'humidity', 5, '42.0 43.0 47.0 47.0 42.0')
+('th01', 'temperature', 5, '22.3 22.5 21.4 21.2 22.8')
+
+security_events: (0,)
+devices (6,)
+commands (0,)
+
+--- Saldırı sonrası ---
+readings 41
+aggregates 0
+alerts 4
+commands 0
+security_events 6
+outbox 0
+('bad_format', 1)
+('bad_tag', 2)
+('replay', 2)
+('unknown_device', 1)
+[('th01:1797021494163:humidity', 'th01', 1797021508, 'humidity', 48.0, '0bf0084f8e0b357ad864d44bafd9724d70ef9c8e0cfe7751fc4c8a3c0427b708'), ('th01:1797021494163:temperature', 'th01', 1797021508, 'temperature', 21.6, 'b3b99ed6413ff42eabe61c1143f5b672a530bc56712825a902ea5b71c26fe0c0'), ('th01:1797021494162:humidity', 'th01', 1797021506, 'humidity', 48.0, '5d0e6d4a77bf5013f4b2b366a1f9896d24b7f38af420ec7cf94316422eb24a7b')]
+('f70644d0e8fe4bdbb94c452fe3408a77', 'th01', 1797021471, 'offline', 'warning', 'Sıcaklık/nem sensörü (th01) çevrimdışı', 0)
+('cb5dbff0ed1e44a194d7740751df1215', 'mo01', 1797021475, 'offline', 'warning', 'Hareket sensörü (mo01) çevrimdışı', 0)
+('a3a41c0d3bd34f5898fd86f269c3f6c3', 'lb01', 1797021479, 'offline', 'warning', 'Akıllı ampul (lb01) çevrimdışı', 0)
+('66de266a8ff44a75a67f798806bc2702', 'th01', 1797021508, 'offline', 'warning', 'Sıcaklık/nem sensörü (th01) çevrimdışı', 0)

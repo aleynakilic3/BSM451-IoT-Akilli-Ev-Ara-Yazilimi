@@ -150,6 +150,7 @@ Her cihazın 16 baytlık **kendine özel** anahtarı vardır. Cihaz ve edge ayn�
 | `MQTT_HOST`, `MQTT_PORT` | `localhost`, `1883` | MQTT simülatörleri, edge |
 | `MQTT_PASS_TH01`, `MQTT_PASS_MO01`, `MQTT_PASS_LB01` | parola | MQTT simülatörleri (kullanıcı adı = cihaz id) |
 | `MQTT_EDGE_USER`, `MQTT_EDGE_PASSWORD` | `edge`, parola | edge |
+| `MQTT_ATTACKER_USER`, `MQTT_ATTACKER_PASSWORD` | `attacker`, parola | saldırı scripti canlı kip (`devices/attack.py`, yalnız demo) |
 | `EDGE_ID`, `EDGE_SECRET` | `edge-01`, uzun rastgele metin | edge, bulut API |
 | `EDGE_HTTP_URL` | `http://localhost:8001` | HTTP priz simülatörü |
 | `EDGE_HTTP_PORT` | `8001` | edge |

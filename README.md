@@ -36,3 +36,36 @@ Modüller arası sözleşme: CONTRACTS.md
 Demo adımları: sıcaklık alarmı için 4. terminali durdurup `python -m devices.mqtt_simulator --hot` ile yeniden
 başlatın (yalnızca th01 ısınır). Nabız alarmı için 6. terminali `python -m devices.ble_sensor --high` ile yeniden
 başlatın. Saldırı: `python -m devices.attack --check-api`. Komutlar paneldeki Komutlar sayfasından verilir.
+
+## Sunumda çalıştırma (adım adım)
+
+17.12.2026'da bu sırayla baştan sona denendi: 6 cihazın verisi edge'de çözüldü, buluta aktarıldı, panelde göründü; saldırı scriptinin 6 saldırısının 6'sı reddedildi.
+Her komut **repo kökünde, `.venv` açıkken**, ayrı bir PowerShell penceresinde çalışır.
+
+**0. Bir kez hazırlık**
+- `pip install -r requirements.txt`
+- `copy .env.example .env`, sonra `python -m common.devices` çıktısındaki `KEY_...` satırlarını `.env`'ye yapıştır.
+- `.env`'de parolaları doldur: `MQTT_EDGE_PASSWORD`, `MQTT_PASS_TH01/MO01/LB01`, `MQTT_ATTACKER_PASSWORD`, `EDGE_SECRET`, `JWT_SECRET` (en az 32 karakter), `PANEL_PASSWORD`.
+  Yerel denemede `API_BASE_URL=http://localhost:8000` kalsın ve `DATABASE_URL` satırını boşalt (bulut API yerel `cloud.db` kullanır).
+- Broker parolaları: `broker/README.md`'deki `mosquitto_passwd` komutları (edge, th01, mo01, lb01, attacker; `.env`'deki parolalarla aynı).
+
+**1. Broker:** `docker compose up -d mosquitto`
+
+**2. Bulut API:** `uvicorn cloud.api.main:app --port 8000` (kontrol: http://localhost:8000/docs)
+
+**3. Edge:** `python -m edge.main` (kontrol: http://localhost:8001/health)
+
+**4. Panel:** `streamlit run panel/app.py`, tarayıcıda `PANEL_USER` / `PANEL_PASSWORD` ile giriş.
+
+**5. Cihazlar** (her biri ayrı pencerede; `--count 0` sürekli gönderir, Ctrl+C durdurur):
+- `python -m devices.mqtt_simulator --hot` (th01, mo01, lb01 birlikte; `--hot` yalnızca th01'i 30 °C üstüne çıkarır, kritik alarm)
+- `python -m devices.http_plug --count 0`
+- `python -m devices.ble_sensor --device all --count 0 --flip 20 --high` (`--high`: nabız alarmı)
+
+
+**6. Saldırı demosu** (th01 çalışırken): `python -m devices.attack --device th01 --check-api`
+Beklenen: replay 2, bad_tag 2, unknown_device 1, bad_format 1; panelde Güvenlik olayları sayfasında görünür. Eski paket saldırısı için ~60 sn bekler (`--skip-old` ile atlanır).
+
+**7. Komut demosu:** panelde Komutlar > `pl01 power 0` → birkaç sn içinde "onaylandı". MQTT cihazları da komutlara ACK verir (ör. `lb01 power 1`). Çalışmayan bir cihaza verilen komut 30 sn sonra "başarısız (zaman aşımı)" olur.
+
+**Canlı bulut ile:** `.env`'de `API_BASE_URL=https://iot-akilli-ev-api.onrender.com`, `EDGE_SECRET` Render'dakiyle aynı olmalı. Render ücretsiz sürümü uykudan ~1 dk'da uyanır: sunumdan önce `/health` adresini tarayıcıda bir kez aç.

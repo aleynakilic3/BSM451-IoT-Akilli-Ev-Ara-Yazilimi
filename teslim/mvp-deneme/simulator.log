@@ -1,0 +1,27 @@
+2026-12-11 20:37:47,245 INFO Broker'a bağlandı
+2026-12-11 20:37:47,247 INFO th01 sayaç=1797021467245 topic=ev/salon/th01/telemetry veri={"t": 22.3, "h": 42}
+2026-12-11 20:37:48,249 INFO th01 sayaç=1797021467246 topic=ev/salon/th01/telemetry veri={"t": 22.5, "h": 43}
+2026-12-11 20:37:49,250 INFO th01 sayaç=1797021467247 topic=ev/salon/th01/telemetry veri={"t": 21.4, "h": 47}
+2026-12-11 20:37:50,252 INFO th01 sayaç=1797021467248 topic=ev/salon/th01/telemetry veri={"t": 21.2, "h": 47}
+2026-12-11 20:37:51,254 INFO th01 sayaç=1797021467249 topic=ev/salon/th01/telemetry veri={"t": 22.8, "h": 42}
+2026-12-11 20:37:51,261 INFO Broker'a bağlandı
+2026-12-11 20:37:51,262 INFO mo01 sayaç=1797021471257 topic=ev/koridor/mo01/telemetry veri={"m": 0}
+2026-12-11 20:37:52,263 INFO mo01 sayaç=1797021471258 topic=ev/koridor/mo01/telemetry veri={"m": 0}
+2026-12-11 20:37:53,265 INFO mo01 sayaç=1797021471259 topic=ev/koridor/mo01/telemetry veri={"m": 1}
+2026-12-11 20:37:54,267 INFO mo01 sayaç=1797021471260 topic=ev/koridor/mo01/telemetry veri={"m": 0}
+2026-12-11 20:37:55,269 INFO mo01 sayaç=1797021471261 topic=ev/koridor/mo01/telemetry veri={"m": 0}
+2026-12-11 20:37:55,271 INFO Broker'a bağlandı
+2026-12-11 20:37:55,272 INFO lb01 sayaç=1797021475271 topic=ev/salon/lb01/telemetry veri={"on": 0, "b": 3}
+2026-12-11 20:37:56,274 INFO lb01 sayaç=1797021475272 topic=ev/salon/lb01/telemetry veri={"on": 1, "b": 31}
+2026-12-11 20:37:57,276 INFO lb01 sayaç=1797021475273 topic=ev/salon/lb01/telemetry veri={"on": 0, "b": 17}
+2026-12-11 20:37:58,278 INFO lb01 sayaç=1797021475274 topic=ev/salon/lb01/telemetry veri={"on": 0, "b": 86}
+2026-12-11 20:37:59,279 INFO lb01 sayaç=1797021475275 topic=ev/salon/lb01/telemetry veri={"on": 0, "b": 75}
+2026-12-11 20:38:14,156 INFO Broker'a bağlandı
+2026-12-11 20:38:14,157 INFO th01 sayaç=1797021494156 topic=ev/salon/th01/telemetry veri={"t": 21.8, "h": 47}
+2026-12-11 20:38:16,161 INFO th01 sayaç=1797021494157 topic=ev/salon/th01/telemetry veri={"t": 21.4, "h": 43}
+2026-12-11 20:38:18,162 INFO th01 sayaç=1797021494158 topic=ev/salon/th01/telemetry veri={"t": 22.7, "h": 46}
+2026-12-11 20:38:20,163 INFO th01 sayaç=1797021494159 topic=ev/salon/th01/telemetry veri={"t": 21.9, "h": 42}
+2026-12-11 20:38:22,165 INFO th01 sayaç=1797021494160 topic=ev/salon/th01/telemetry veri={"t": 22.3, "h": 43}
+2026-12-11 20:38:24,166 INFO th01 sayaç=1797021494161 topic=ev/salon/th01/telemetry veri={"t": 21.1, "h": 45}
+2026-12-11 20:38:26,168 INFO th01 sayaç=1797021494162 topic=ev/salon/th01/telemetry veri={"t": 21.7, "h": 48}
+2026-12-11 20:38:28,169 INFO th01 sayaç=1797021494163 topic=ev/salon/th01/telemetry veri={"t": 21.6, "h": 48}

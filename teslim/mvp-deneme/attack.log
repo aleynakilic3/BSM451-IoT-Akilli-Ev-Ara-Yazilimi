@@ -1,0 +1,15 @@
+2026-12-11 20:38:15,140 INFO Dinleniyor: ev/salon/th01/telemetry (en fazla 30 sn)
+2026-12-11 20:38:16,161 INFO Yakalandı: 54 bayt, sayaç=1797021494157, zaman=1797021496
+2026-12-11 20:38:16,250 INFO replay             → ev/salon/th01/telemetry (54 bayt), beklenen: replay
+2026-12-11 20:38:17,251 INFO tamper_ciphertext  → ev/salon/th01/telemetry (54 bayt), beklenen: bad_tag
+2026-12-11 20:38:18,252 INFO tamper_header      → ev/salon/th01/telemetry (54 bayt), beklenen: bad_tag
+2026-12-11 20:38:19,253 INFO fake_device        → ev/salon/zz99/telemetry (53 bayt), beklenen: unknown_device
+2026-12-11 20:38:20,255 INFO bad_format         → ev/salon/th01/telemetry (10 bayt), beklenen: bad_format
+2026-12-11 20:38:21,255 INFO Eski paket için 57 sn bekleniyor (--skip-old ile atlanır)
+2026-12-11 20:39:18,162 INFO old_packet         → ev/salon/th01/telemetry (54 bayt), beklenen: replay
+
+Gönderilen saldırılar edge'de şu kayıtları üretmeli (readings'e hiçbiri girmemeli):
+  bad_format       1 adet
+  bad_tag          2 adet
+  replay           2 adet
+  unknown_device   1 adet
