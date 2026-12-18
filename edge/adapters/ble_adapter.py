@@ -1,4 +1,5 @@
-"""Edge BLE adaptörü (#19): kapı sensörü (dr01) ve nabız bilekliği (hr01) yayınlarını UDP'den alır.
+"""
+Edge BLE adaptörü (#19): kapı sensörü (dr01) ve nabız bilekliği (hr01) yayınlarını UDP'den alır.
 
 CONTRACTS.md bölüm 7 ve 9. BLE yayın paketi (advertisement) UDP datagramı ile taklit edilir.
 Datagram, gerçek BLE'deki gibi uzunluk–tip–veri (AD structure) dizisidir:
