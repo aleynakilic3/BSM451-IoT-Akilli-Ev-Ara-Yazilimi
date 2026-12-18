@@ -1,6 +1,8 @@
-"""Ortak veri şeması: edge, bulut API'si, mock API ve panel aynı modelleri kullanır.
+"""
+Ortak veri şeması: edge, bulut API'si, mock API ve panel aynı modelleri kullanır.
 
-Tüm zamanlar Unix zamanı, saniye, UTC (int). Panel gösterirken Türkiye saatine çevirir.
+Tüm zamanlar Unix zamanı, saniye, UTC (int). 
+Panel gösterirken Türkiye saatine çevirir.
 Alan adları CONTRACTS.md'deki tablolarla birebir aynıdır.
 """
 from __future__ import annotations
@@ -15,7 +17,7 @@ AlertLevel = Literal["info", "warning", "critical"]
 CommandStatus = Literal["pending", "sent", "acked", "failed"]
 SecurityKind = Literal["replay", "bad_tag", "unknown_device", "bad_format"]
 ReadingFlag = Literal["out_of_range", "anomaly"]
-# edge.core.ingest() sonucu; adaptörler bunu protokolün hata koduna çevirir
+# edge.core.ingest() sonucu; adaptörler hata koduna çevirir
 IngestStatus = Literal["ok", "bad_format", "unknown_device", "bad_tag", "replay"]
 
 
@@ -30,10 +32,10 @@ class Device(BaseModel):
 
 
 class Reading(BaseModel):
-    id: str                       # "<cihaz_id>:<sayaç>:<metrik>" -> tekrar gönderimde aynı kalır
+    id: str                       # "<cihaz_id>:<sayaç>:<metrik>" - tekrar gönderimde aynı kalır
     device_id: str
     ts: int
-    metric: str                   # common.devices.METRICS[...].name, ör. "temperature"
+    metric: str                   # common.devices.METRICS[...].name
     value: float
     flag: ReadingFlag | None = None
     hash: str = ""                # Ascon-Hash256 (hex); edge kaydederken doldurur
@@ -67,7 +69,7 @@ class Command(BaseModel):
     status: CommandStatus = "pending"
     created_ts: int
     updated_ts: int
-    detail: str | None = None     # "failed" ise neden
+    detail: str | None = None     # "failed" mı? Evet ise neden?
 
 
 class SecurityEvent(BaseModel):

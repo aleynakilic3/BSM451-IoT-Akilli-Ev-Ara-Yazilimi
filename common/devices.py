@@ -1,9 +1,10 @@
-"""Cihaz kayıt defteri: hangi cihaz var, ne gönderir, hangi komutu alır.
+"""
+Cihaz kayıt defteri: hangi cihaz var, ne gönderir, hangi komutu alır.
 
-CONTRACTS.md'deki tabloların kod hâli. Simülatörler (devices/), edge ve
-bulut API'si cihaz bilgisini buradan okur; elle kopyalamayın.
+CONTRACTS.md'deki tablolar kodlaştırıldı 
+Simülatörler (devices/), edge ve bulut API cihaz bilgisini buradan okur.
 
-Anahtar üretmek için (çıktıyı .env dosyasına yapıştırın):
+Anahtar üretmek için (.env dosyasına):
 
     python -m common.devices
 """
@@ -15,25 +16,25 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-load_dotenv()   # .env dosyasını (varsa) ortam değişkenlerine yükler
+load_dotenv()   # .env dosyasını ortam değişkenlerine yükler
 
 # Komut yönünde (edge -> cihaz) sayaç bu değerden başlar (en üst bit 1).
-# Böylece cihazın kendi sayacıyla aynı nonce hiçbir zaman oluşmaz.
+# cihazın kendi sayacıyla aynı nonce hiçbir zaman oluşmaz.
 CMD_COUNTER_BASE = 2**63
 
-REPLAY_WINDOW_SEC = 60      # |şimdi - zaman| bundan büyükse paket reddedilir
+REPLAY_WINDOW_SEC = 60      # |şimdi - zaman| bundan büyükse paket ret
 BLE_UDP_PORT = 47000
-BLE_COMPANY_ID = 0xFFFF     # "test" üretici kimliği (Bluetooth SIG'de ayrılmış)
+BLE_COMPANY_ID = 0xFFFF     # "test" üretici kimliği 
 
 
 @dataclass(frozen=True)
 class Metric:
-    key: str            # zarftaki kısa anahtar, ör. "t"
-    name: str           # readings.metric sütunundaki ad, ör. "temperature"
+    key: str            # zarftaki kısa anahtar
+    name: str           # readings.metric sütunundaki ad
     unit: str
     min: float          # geçerli aralık; dışındaki değer "out_of_range" işaretlenir
     max: float
-    deadband: float     # son kaydedilenden bu kadar az değişen değer atılır (0: aynısı atılır)
+    deadband: float     # son kaydedilenden bu kadar az değişen değer atılır (0 = aynısı atılır)
     zscore: bool        # anomali (z-skoru) kontrolü yapılır mı
 
 
